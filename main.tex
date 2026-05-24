@@ -1,0 +1,293 @@
+\documentclass[oneside,a4paper,14pt]{extarticle}
+\usepackage[T2A]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[russian]{babel}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{amsthm}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage[left=2.5cm,right=1.5cm,top=2cm,bottom=2cm]{geometry} 
+\DeclareCaptionLabelSeparator*{emdash}{~--- }             % (ГОСТ 2.105, 4.3.1)
+\captionsetup[figure]{labelsep=emdash,font=onehalfspacing,position=bottom}
+\renewcommand\baselinestretch{1.33}\normalsize
+\setlength{\parindent}{5ex}
+\usepackage{indentfirst}
+\usepackage{fancyhdr}
+%%размеркегляузаголоковразделов 
+\usepackage{titlesec} 
+\titleformat{\section}
+{\normalsize\bfseries} 
+{\thesection} {1em}{} 
+\titleformat{\subsection}
+{\normalsize\bfseries}
+{\thesubsection} {1em}{} 
+\titleformat{\subsubsection}
+{\normalsize\bfseries}
+{\thesubsection} {1em}{}
+
+\renewcommand\baselinestretch{1.33}\normalsize % межстрочный интервал
+\setlength{\parindent}{1.25cm}
+\usepackage{indentfirst}
+
+
+\begin{document}
+   \newpage\thispagestyle{empty}
+    \begin{center}
+        МИНИСТЕРСТВО НАУКИ И ВЫСШЕГО ОБРАЗОВАНИЯ\\
+            РОССИЙСКОЙ ФЕДЕРАЦИИ
+            ФЕДЕРАЛЬНОЕ ГОСУДАРСТВЕННОЕ БЮДЖЕТНОЕ
+            ОБРАЗОВАТЕЛЬНОЕ УЧРЕЖДЕНИЕ\\ ВЫСШЕГО ОБРАЗОВАНИЯ\\
+            «ВЯТСКИЙ ГОСУДАРСТВЕННЫЙ УНИВЕРСИТЕТ»\\
+            Институт математики и информационных систем\\
+            Факультет автоматики и вычислительной техники\\
+            Кафедра электронных вычислительных машин
+    \end{center}
+    \vspace{20mm}
+    
+    \begin{center}
+        Отчёт по лабораторной работе №2\\
+        по дисциплине\\
+        <<Технологии Web-программирования>>\\
+        <<Разработка приложения с графическим интерфейсом и хранением данных в БД>>
+
+    \end{center}
+    \vspace{48mm}
+    
+    Выполнил студент гр. ИВТб-2307-06-00 \hspace{10mm} \rule[-0,5mm]{25mm}{0.15mm}\,/Устюгов Д.С./
+    
+    
+    Проверил преподаватель \hfill  \rule[-0,5mm]{25mm}{0.15mm}\,/Шмакова Н.А./
+    
+    \vfill
+    \begin{center}
+        Киров\\
+        2026
+    \end{center}
+\newpage\thispagestyle{empty}
+
+\section*{Цель}
+Разработать приложение с графическим интерфейсом пользователя, используя классы и особенности C\#.
+
+\section*{Требования к реализации}
+\begin{enumerate}
+    \item Все требования лабораторной работы №1, каждый класс отдельно, базовый абстрактный, наследование, доступ к полям классов через геттеры/сеттеры, не напрямую. 
+    \item Есть графический интерфейс. По умолчанию WindowsForms.
+    \item Для хранения данных используется БД. Данные хранятся не скопом в одной таблице. Реализованы основные CRUD функции. Методы классов из 1ой работы тоже доступны. 
+    \item В отчете есть описание диаграммы классов, классы формы, они. В отчете прописываются особенности подключения к БД.
+\end{enumerate}
+
+\section{Ход работы}
+\subsection{Архитектура}
+
+Приложение разработано без использования сторонних фреймворков. Работа представлена иерархией классов: SmartDevice, SmartSocket, Thermostat. Реализовано в WindowsForms. Управление базой данных происходит через класс MainForm.cs.
+
+\newpage
+\section{Диаграмма классов}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{Diagram.jpg}
+    \caption{Диаграмма классов}
+    \label{fig:placeholder}
+\end{figure}
+
+\section{Иерархия классов}
+Вся иерархия классов, разработанная в первой лабораторной работе, сохранена и дополнена методами для работы с БД.
+
+\subsection{Aбстрактный класс (SmartDevice.cs)}
+
+\begin{enumerate}
+    \item \textbf{Поля}
+    \begin{itemize}
+        \item public int Id { get; set; } Служебное поле для связи с БД
+        \item private string \_name; Название устройства
+        \item private bool \_isOn; Состояние включения/выключения
+    \end{itemize}
+    \item \textbf{Конструкторы}
+    \begin{itemize}
+        \item protected SmartDevice(string name) инициализирует имя и выключает устройство
+    \end{itemize}
+    \item \textbf{Методы}
+    \begin{itemize}
+        \item public string GetName() => \_name;  Возвращает название устройства
+        \item public void SetName(string newName) => \_name = newName; Устанавливает новое название устройства
+        \item public bool GetIsOn() => \_isOn; Возвращает состояние устройства (вкл/выкл)
+        \item public virtual void TurnOn() => \_isOn = true; Включает устройство
+        \item public virtual void TurnOff() => \_isOn = false; Выключает устройство
+        \item public abstract string PrintStatus();  Абстрактный метод: возвращает строку состояния устройства
+        \item public abstract string Action(); Абстрактный метод: выполняет основное действие устройства
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Класс SmartSocket.cs}
+
+\begin{enumerate}
+    \item \textbf{Поля}
+    \begin{itemize}
+        \item private double \_powerConsumption; Потребляемая мощность в Ваттах
+        \item private string \_connectedDevice; Название подключённого устройства
+    \end{itemize}
+    \item \textbf{Конструкторы}
+    \begin{itemize}
+        \item public SmartSocket() : base("Розетка") Конструктор по умолчанию
+        \item public SmartSocket(string name, double power, string device) : base(name) Конструктор с параметрами
+    \end{itemize}
+    \item \textbf{Методы}
+    \begin{itemize}
+        \item public double GetPower() => \_powerConsumption; Возвращает потребляемую мощность
+        \item public void SetPower(double power) => \_powerConsumption = power; Устанавливает потребляемую мощность
+        \item public string GetConnectedDevice() => \_connectedDevice; Возвращает название подключённого устройства
+        \item public void SetConnectedDevice(string device) => \_connectedDevice = device; Устанавливает подключённое устройство
+        \item public override string PrintStatus() Переопределение: возвращает строку состояния розетки
+        \item public override string Action() Переопределение: симулирует работу за 1 час (расчёт кВт·ч и стоимости)
+        \item public string Diagnose() Диагностика: проверяет выключена ли, 0 Вт, перегрузку >3500 Вт или норму
+        \item public void ResetEnergy() => \_powerConsumption = 0.0; Сбрасывает потребляемую мощность в 0
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Класс Thermostat.cs}
+
+\begin{enumerate}
+    \item \textbf{Поля}
+    \begin{itemize}
+        \item private double \_currentTemp; Текущая температура в градусах Цельсия
+        \item private double \_targetTemp; Целевая температура в градусах Цельсия
+    \end{itemize}
+    \item \textbf{Конструкторы}
+    \begin{itemize}
+        \item public Thermostat() : base("Термостат") Конструктор по умолчанию
+        \item public Thermostat(string name, double current, double target) : base(name) Конструктор с параметрами
+    \end{itemize}
+    \item \textbf{Методы}
+    \begin{itemize}
+        \item public double GetCurrentTemp() => \_currentTemp; Возвращает текущую температуру
+        \item public void SetCurrentTemp(double temp) => \_currentTemp = temp; Устанавливает текущую температуру
+        \item public double GetTargetTemp() => \_targetTemp; Возвращает целевую температуру
+        \item public void SetTargetTemp(double temp) => \_targetTemp = temp; Устанавливает целевую температуру
+        \item public override void TurnOff() Переопределение: выключает термостат (сохраняет целевую температуру)
+        \item public override string PrintStatus() Переопределение: возвращает строку состояния термостата
+        \item public override string Action() Переопределение: возвращает разницу между целевой и текущей температурой
+        \item public void Boost() Режим Boost: увеличивает целевую температуру на 3°C (если включён)
+        \item public string SwitchMode(string mode) Переключает режим работы (возвращает строку о переключении)
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Работа с Базой данных DeviceRepository.cs}
+Класс, предоставляющий методы для инициализации базы
+данных и выполнения CRUD-операций.
+\begin{enumerate}
+    \item \textbf{Конструктор}
+    \begin{itemize}
+        \item public DeviceRepository(string connectionString) Принимает строку подключения к БД. Вызывает InitializeDb() для создания таблиц
+    \end{itemize}
+    \item \textbf{Методы}
+    \begin{itemize}
+        \item private void InitializeDb() Создаёт таблицы в PostgreSQL, если они не существуют
+        \item public void Create(SmartDevice device) Вставляет новое устройство в таблицу devices (получает RETURNING id). Вставляет данные в бд взависимости от выбранного девайса.
+        \item public List<SmartDevice> ReadAll() Выполняет SELECT с LEFT JOIN таблиц devices, sockets, thermostats
+        \item public void Update(SmartDevice device) Обновляет в таблице devices: name и is\_on
+        \item public void Delete(int id) Удаляет запись из таблицы devices по id
+    \end{itemize}
+    
+\end{enumerate}
+
+\subsection{Графический интерфейс}
+
+\begin{enumerate}
+    \item \textbf{MainForm (Program.cs)} Главная форма приложения, содержит:
+    \begin{itemize}
+        \item 5 кнопок для CRUD и методов
+        \item Таблицу с колонками
+        \item label с информацией
+        \item connectionString для просмотра подсоединения 
+    \end{itemize}
+    \item \textbf{AddDeviceForm.cs} - Форма для добавления нового устройства.
+    \item \textbf{EditDeviceForm.cs} - Форма для редактирования названия устройства.
+    \item \textbf{MethodsForm.cs} - Форма для вызова методов устройства.
+\end{enumerate}
+
+\section{Структура базы данных}
+
+База данных smarthome\_db создает автоматически и имет такие таблицы:
+
+\begin{center}
+    
+
+\begin{tabular}{|c|c|}
+\hline
+\textbf{Название таблицы} & \textbf{Наименование колонок} \\
+\hline
+\multirow{4}{*}{devices} & id SERIAL PRIMARY KEY \\
+\cline{2-2}
+ & type  \\
+\cline{2-2}
+ & name \\
+\cline{2-2}
+ & is\_on \\
+\hline
+\multirow{3}{*}{sockets} & device\_id  \\
+\cline{2-2}
+ & power\_consumption \\
+\cline{2-2}
+ & connected\_device  \\
+\hline
+\multirow{3}{*}{thermostats} & device\_id  \\
+\cline{2-2}
+ & current\_temp  \\
+\cline{2-2}
+ & target\_temp  \\
+\hline
+\end{tabular}
+\end{center}
+
+\section{Подключение к БД}
+В проекте подключение к базе данных происходит через Npgsql (ADO.NET провайдер для PostgreSQL).
+
+При первом запуске приложения создаются все необходимые таблицы, если они ещё не существуют.
+
+Данные разделены на 3 таблицы: devices, sockets, thermostats.
+
+Присутствует использование using — автоматическое закрытие соединений.
+
+\section{Экранные формы}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{glavmenu.png}
+    \caption{Главное меню приложения}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{dob.png}
+    \caption{Форма добавления нового девайса}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{metod.png}
+    \caption{Выбор метода для девайса}
+    \label{fig:placeholder}
+\end{figure}
+
+
+
+
+
+
+
+\newpage
+\section{Вывод}
+
+В ходе выполнения работы было разработано приложение «Умный дом» на языке C\# с графическим интерфейсом пользователя (Windows Forms). Приложение предназначено для управления умными устройствами — умными розетками (SmartSocket) и термостатами (Thermostat). Организовано взаимодействие с базой данных: использована СУБД PostgreSQL с подключением через провайдер Npgsql. Приложение обладает интуитивно понятным интерфейсом, надёжно обрабатывает ошибки и позволяет выполнять все заявленные функции по управлению умными устройствами.
+
+\end{document}
